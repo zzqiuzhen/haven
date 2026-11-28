@@ -3,8 +3,8 @@ library;
 
 /// App 显示名
 const kAppName = 'EchoShelf';
-const kAppVersion = '1.6.5';
-const kUserAgent = 'EchoShelf/1.6.5 (iOS; Audiobookshelf Client)';
+const kAppVersion = '1.6.6';
+const kUserAgent = 'EchoShelf/1.6.6 (iOS; Audiobookshelf Client)';
 
 /// 播放默认设置
 class PlayDefaults {

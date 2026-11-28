@@ -111,7 +111,10 @@ class AppState extends ChangeNotifier {
     }
     booted = true;
     notifyListeners();
-    if (loggedIn) unawaited(refreshHome());
+    if (loggedIn) {
+      unawaited(refreshHome());
+      ensureStatsLoop();
+    }
   }
 
   Future<bool> login(String server, String username, String password, {String? lanServer}) async {
@@ -376,9 +379,30 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Timer? _statsTimer;
+
+  /// 刷新「聆听数据」（服务端 /api/me/listening-stats）
+  Future<void> refreshStats() async {
+    if (!loggedIn) return;
+    try {
+      final s2 = await api.listeningStats();
+      stats = s2;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// 播放中每 60 秒刷一次聆听数据（此前只在进首页/下拉刷新时取一次 → 听着不更新）
+  void ensureStatsLoop() {
+    _statsTimer ??= Timer.periodic(const Duration(seconds: 60), (_) {
+      if (!loggedIn) return;
+      unawaited(refreshStats());
+    });
+  }
+
   void setTab(int i) {
     tab = i;
     notifyListeners();
+    if (i == 0) unawaited(refreshStats()); // 回到“发现”页即刷新聆听数据
   }
 
   /// 直接打开书库页并选中指定书库（供首页“我的书库”入口使用）
