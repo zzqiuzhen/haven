@@ -842,6 +842,22 @@ class PlayerEngine extends ChangeNotifier {
     _warmAhead();
   }
 
+  /// 从上次位置继续播放（自动播放开关 / 锁屏小组件深链用）
+  /// 引擎已恢复书但未起播时直接起播；没有任何书时返回 false
+  Future<bool> resumePlayback() async {
+    final it = item;
+    if (it == null) return false;
+    if (player.playing) return true;
+    final abs = _absolute > 0.5 ? _absolute : (owner?.resumeAbsFor(it.id) ?? 0);
+    try {
+      await open(it, startAt: abs, autoplay: true);
+      return true;
+    } catch (e) {
+      debugPrint('resumePlayback failed: $e');
+      return false;
+    }
+  }
+
   /// 立即把当前章节跳到片头结束点（用户在「跳过片头」面板选好秒数时调用，立即见效）
   Future<void> applyIntroSkipNow() async {
     if (!hasBook || tracks.isEmpty) return;

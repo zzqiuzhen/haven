@@ -99,6 +99,23 @@ class _PlaybackSettingsPageState extends State<PlaybackSettingsPage> {
           _card([
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
+              title: const Text('启动后自动播放', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              subtitle: const Text('打开 App 自动从上次位置继续播放（不会跳转播放页）', style: TextStyle(fontSize: 12, color: C.text2)),
+              value: app.autoPlayOnLaunch,
+              activeColor: C.primary,
+              onChanged: (v) => app.setAutoPlayOnLaunch(v),
+            ),
+            const Divider(height: 20),
+            const Text(
+              '锁屏小组件：在 iPhone 锁屏长按 → 自定义 → 添加小组件 → 选择 EchoShelf，'
+              '点一下即可进入 App 并继续播放。',
+              style: TextStyle(fontSize: 11.5, color: C.text2, height: 1.5),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          _card([
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
               title: const Text('极速直连模式', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               subtitle: const Text('播放时直接跟随 MoviePilot 302 到 115 CDN（失败自动回退服务端代理）', style: TextStyle(fontSize: 12, color: C.text2)),
               value: s.directMode,

@@ -291,6 +291,12 @@ class Settings {
   bool get navShowLibrary => _sp.getBool('nav_show_library') ?? true;
   bool get navIconsOnly => _sp.getBool('nav_icons_only') ?? false;
 
+  /// 启动后自动播放（打开 App 自动从上次位置继续播放）
+  bool get autoPlayOnLaunch => _sp.getBool('auto_play_on_launch') ?? false;
+  Future<void> setAutoPlayOnLaunch(bool v) async {
+    await _sp.setBool('auto_play_on_launch', v);
+  }
+
   /// 触觉反馈（点击按钮 / 下拉手势的轻微振动）
   bool get hapticFeedback => _sp.getBool('haptic_feedback') ?? true;
   Future<void> setHapticFeedback(bool v) async {

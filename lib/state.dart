@@ -208,8 +208,8 @@ class AppState extends ChangeNotifier {
       }).catchError((_) {}));
       final m = await api.me();
       me = m;
-      // 冷启动自动恢复上次播放（优先本机位置；不自动播放，仅加载到引擎 → 迷你播放器立即出现）
-      unawaited(engine.restoreLast());
+      // 冷启动自动恢复上次播放（优先本机位置）；开启了「启动后自动播放」则直接续播
+      unawaited(restoreAndMaybeAutoPlay());
       if (libraries.isNotEmpty) {
         try {
           final loaded = await loadLibrary(libraries.first.id, page: 0, refresh: true);
@@ -430,6 +430,44 @@ class AppState extends ChangeNotifier {
   bool get navShowLibrary => settings.navShowLibrary;
   bool get navIconsOnly => settings.navIconsOnly;
   bool get hapticFeedback => settings.hapticFeedback;
+
+  /// 启动后自动播放
+  bool get autoPlayOnLaunch => settings.autoPlayOnLaunch;
+  Future<void> setAutoPlayOnLaunch(bool v) async {
+    await settings.setAutoPlayOnLaunch(v);
+    notifyListeners();
+  }
+
+  /// 由 main.dart 注入：打开播放页（深链/小组件点击时用）
+  void Function()? openPlayerPage;
+
+  bool _autoPlayTried = false;
+
+  /// 冷启动恢复后按设置自动播放（只尝试一次/进程）
+  Future<void> restoreAndMaybeAutoPlay() async {
+    await engine.restoreLast();
+    if (_autoPlayTried) return;
+    _autoPlayTried = true;
+    if (!settings.autoPlayOnLaunch) return;
+    await engine.resumePlayback();
+  }
+
+  /// 小组件/深链：进入 App 并开始播放
+  Future<void> handleDeepLink(String url) async {
+    final u = Uri.tryParse(url);
+    if (u == null) return;
+    final act = u.host.isNotEmpty ? u.host : u.path.replaceAll('/', '');
+    if (act != 'play' && act != 'resume') return;
+    await resumeAndPlay(openPlayer: true);
+  }
+
+  /// 从上次位置继续播放（必要时先恢复书）
+  Future<void> resumeAndPlay({bool openPlayer = false}) async {
+    if (!engine.hasBook) await engine.restoreLast();
+    if (!engine.hasBook) return;
+    await engine.resumePlayback();
+    if (openPlayer) openPlayerPage?.call();
+  }
 
   Future<void> setHapticFeedback(bool v) async {
     await settings.setHapticFeedback(v);

@@ -12,5 +12,7 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // 锁屏小组件深链桥（echoshelf://play）
+    EchoShelfDeepLink.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "EchoShelfDeepLink"))
   }
 }

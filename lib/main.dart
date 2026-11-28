@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,11 +60,39 @@ class HavenApp extends StatefulWidget {
 }
 
 class _HavenAppState extends State<HavenApp> with WidgetsBindingObserver {
+  static const MethodChannel _linkChannel = MethodChannel('echoshelf/deeplink');
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // 播放页打开入口（锁屏小组件深链用）
+    widget.app.openPlayerPage = () {
+      final nav = navigatorKey.currentState;
+      if (nav == null) return;
+      nav.push(PlayerPage.route());
+    };
+    _initDeepLinks();
     widget.app.boot();
+  }
+
+  /// 锁屏小组件深链：echoshelf://play
+  Future<void> _initDeepLinks() async {
+    if (kIsWeb) return;
+    _linkChannel.setMethodCallHandler((call) async {
+      if (call.method == 'link' && call.arguments is String) {
+        unawaited(widget.app.handleDeepLink(call.arguments as String));
+      }
+      return null;
+    });
+    try {
+      final initial = await _linkChannel.invokeMethod<String>('getInitialLink');
+      if (initial != null && initial.isNotEmpty) {
+        unawaited(widget.app.handleDeepLink(initial));
+      }
+    } catch (e) {
+      debugPrint('deep link init failed: $e');
+    }
   }
 
   /// 生命周期黑匣子状态串（写入服务器日志排查用）
